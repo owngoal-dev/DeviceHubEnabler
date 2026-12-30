@@ -214,9 +214,8 @@ jobs:
           tag="v$VERSION"
           # The subject of the commit that first carried this version says what
           # the release is; the tagged commit itself is often a fix to CI.
-          subject="$(git log --reverse --format=%s -F --pickaxe-regex \
-            -e "\"version\": \"$VERSION\"" -- apelin-project.json | head -n1)"
-          [ -n "$subject" ] || subject="$(git show -s --format=%s "$SHA")"
+          subject="$(git -C .. log --reverse --format=%s -S "\"version\": \"$VERSION\"" -- apelin-project.json | head -n1 || true)"
+          [ -n "$subject" ] || subject="$(git -C .. show -s --format=%s "$SHA")"
           {
             echo "$subject"
             echo

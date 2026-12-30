@@ -101,7 +101,7 @@
   "package": {
     "id": "wiki.qaq.devicehubenabler",
     "name": "DeviceHubEnabler",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "description": "Enables Xcode DeviceHub screen viewing and system audio on iOS 17–26 devices running custom firmware.",
     "icon": "https://owngoal-dev.github.io/Apelin/icons/wiki.qaq.apelin.dev.tweak.png",
     "author": "Lakr233 <git@qaq.wiki>",
