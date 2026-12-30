@@ -45,6 +45,14 @@ common=(-isysroot "$sdk" "-mios-version-min=$deployment_target" -O2 -Wall -Wextr
 rm -rf "$out"
 mkdir -p "$out"
 
+work=""
+cleanup() {
+  if [ -n "${work:-}" ] && [ -d "$work" ]; then
+    rm -rf -- "${work:?}"
+  fi
+}
+trap cleanup EXIT
+
 for bootstrap in roothide rootless; do
   # Package architecture, the substrate stub naming where that bootstrap's
   # mobilesubstrate lives, the rpaths it needs, and what @PREFIX@/@ROOTFS@ become.
@@ -86,9 +94,11 @@ for bootstrap in roothide rootless; do
   codesign --force --sign - "$dylib"
 
   # The package tree as the installer sees it: the dylib and its filter under
-  # /Library/MobileSubstrate/DynamicLibraries, the control and maintainer scripts.
+  # $prefix/Library/MobileSubstrate/DynamicLibraries (rootless uses /var/jb;
+  # roothide keeps unprefixed paths that its dpkg relocates into jbroot), plus
+  # the control and maintainer scripts.
   tree="$work/tree"
-  dynamic="$tree/Library/MobileSubstrate/DynamicLibraries"
+  dynamic="$tree$prefix/Library/MobileSubstrate/DynamicLibraries"
   mkdir -p "$tree/DEBIAN" "$dynamic"
   cp "$dylib" "$dynamic/$product.dylib"
   chmod 0755 "$dynamic/$product.dylib"
@@ -130,4 +140,6 @@ for bootstrap in roothide rootless; do
     dpkg-deb --root-owner-group -b "$tree" "$deb"
     echo "built $deb"
   fi
+  rm -rf -- "${work:?}"
+  work=""
 done

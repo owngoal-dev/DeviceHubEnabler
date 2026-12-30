@@ -1,4 +1,4 @@
-#!/bin/sh
+#!@PREFIX@/bin/sh
 # Restart the DDI's screen-viewing daemon only when it is already running, so
 # a daemon started before this package was installed picks up the tweak.
 # CoreDevice starts it when a Mac connects; this script never starts it itself.
